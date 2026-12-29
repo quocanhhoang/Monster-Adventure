@@ -20,4 +20,3 @@ def main(RUN=True):
 
 if __name__ == "__main__":
     main()
-

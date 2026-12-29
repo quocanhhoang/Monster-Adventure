@@ -336,7 +336,7 @@
   <object id="34" name="crate_03" type="Solid" x="3424" y="1792" width="128" height="128"/>
   <object id="35" name="crate_04" type="Solid" x="4192" y="1567" width="126" height="130"/>
  </objectgroup>
- <objectgroup id="5" name="SpawnPoint">
+ <objectgroup id="5" name="SpawnPoint" class="Solid">
   <object id="38" name="player_spawn" type="PlayerSpawn" x="748" y="2606">
    <point/>
   </object>
