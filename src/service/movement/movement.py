@@ -1,0 +1,42 @@
+import pygame as pg
+
+from src.core.settings import *
+
+def move(player, dt, map_width):
+    keys = pg.key.get_pressed()
+
+    dx = 0
+
+    if keys[pg.K_a]:
+        dx -= 1
+    if keys[pg.K_d]:
+        dx += 1
+
+    # Cập nhật hướng nhân vật
+    if dx < 0:
+        player.set_direction("left")
+    elif dx > 0:
+        player.set_direction("right")
+
+    # Chuyển hoạt ảnh
+    if dx != 0:
+        player.set_state("run")
+    else:
+        player.set_state("idle")
+
+    # Cập nhật tọa độ
+    player.pos_x += dx * PLAYER_SPEED * dt
+    player.rect.x = round(player.pos_x)
+
+    # Giới hạn trong bản đồ
+    player.rect.left = max(
+        0,
+        player.rect.left
+    )
+    player.rect.right = min(
+        map_width,
+        player.rect.right
+    )
+
+    # Đồng bộ lại vị trí
+    player.pos_x = float(player.rect.x)

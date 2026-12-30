@@ -1,7 +1,9 @@
 import pygame as pg
 import pytmx
 
+from pathlib import Path
 from pytmx.util_pygame import load_pygame
+from src.service.animations.characterAnimation import Player
 
 # Windows size
 SCREEN_WIDTH = 1280
@@ -18,7 +20,7 @@ MAP_WIDTH = tmx_data.width * tmx_data.tilewidth
 MAP_HEIGHT = tmx_data.height * tmx_data.tileheight
 
 # Zoom camera
-ZOOM = 0.25
+ZOOM = 0.5
 # Camera
 camera_x = 0
 camera_y = max(0, MAP_HEIGHT - SCREEN_HEIGHT / ZOOM)
@@ -27,6 +29,8 @@ CAMERA_SPEED = 500
 # Limit camera position
 camera_x = max(0, min(camera_x, max(0, MAP_WIDTH - SCREEN_WIDTH / ZOOM)))
 camera_y = max(0, min(camera_y, max(0, MAP_HEIGHT - SCREEN_HEIGHT / ZOOM)))
+# Camera mode
+CAMERA_MODE = "follow"
 
 # Delta time
 Clock = pg.time.Clock()
@@ -34,3 +38,14 @@ dt = Clock.tick(FPS) / 1000
 
 # Running game
 RUN = True
+
+FIGHTER_DIR = Path(
+    r"D:\Monster-Adventure\assets\sprites\characters\fighter"
+)
+
+# Player spawn position
+spawn_x = 748
+spawn_y = 2622
+player = Player(spawn_x, spawn_y, FIGHTER_DIR)
+
+PLAYER_SPEED = 300 # movement speed (pixel/s)
