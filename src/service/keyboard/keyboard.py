@@ -10,8 +10,3 @@ def key_movement():
 
     elif keys[pg.K_d]:
         player.set_direction("right")
-
-    if keys[pg.K_SPACE]:
-        player.set_state("attack")
-    else:
-        player.set_state("idle")

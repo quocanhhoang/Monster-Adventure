@@ -87,11 +87,13 @@ class Player:
         if new_state not in ("idle", "attack", "walk"):
             return
 
-        if self.state != new_state:
+        if self.state == new_state:
+            return
 
-            self.state = new_state
-            self.frame_index = 0
-            self.animation_timer = 0
+        print("Animation changed:", self.state, "->", new_state)
+        self.state = new_state
+        self.frame_index = 0
+        self.animation_timer = 0
 
     def update(self, dt):
 
@@ -110,9 +112,6 @@ class Player:
             self.frame_index = (
                 self.frame_index + 1
             ) % len(frames)
-
-            # if self.frame_index >= len(frames):
-            #     self.frame_index = 0
 
         self.image = frames[self.frame_index]
 

@@ -32,9 +32,9 @@ camera_y = max(0, min(camera_y, max(0, MAP_HEIGHT - SCREEN_HEIGHT / ZOOM)))
 # Camera mode
 CAMERA_MODE = "follow"
 
-# Delta time
+# Delta time (updated by the main loop each frame)
 Clock = pg.time.Clock()
-dt = Clock.tick(FPS) / 1000
+dt = 0.0
 
 # Running game
 RUN = True
@@ -48,4 +48,4 @@ spawn_x = 748
 spawn_y = 2622
 player = Player(spawn_x, spawn_y, FIGHTER_DIR)
 
-PLAYER_SPEED = 300 # movement speed (pixel/s)
+PLAYER_SPEED = 500 # movement speed (pixel/s)

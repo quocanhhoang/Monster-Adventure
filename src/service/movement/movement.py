@@ -18,9 +18,11 @@ def move(player, dt, map_width):
     elif dx > 0:
         player.set_direction("right")
 
-    # Chuyển hoạt ảnh
-    if dx != 0:
-        player.set_state("run")
+    # Tấn công có ưu tiên cao hơn trạng thái di chuyển.
+    if keys[pg.K_SPACE]:
+        player.set_state("attack")
+    elif dx != 0:
+        player.set_state("walk")
     else:
         player.set_state("idle")
 

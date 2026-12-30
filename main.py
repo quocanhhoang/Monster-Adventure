@@ -13,7 +13,7 @@ from src.service.movement.movement import move
 
 def main(RUN=True):
     while RUN:
-        settings.Clock.tick(settings.FPS)
+        dt = settings.Clock.tick(settings.FPS) / 1000.0
         for event in pg.event.get():
             if event.type == pg.QUIT:
                 RUN = False
@@ -27,7 +27,12 @@ def main(RUN=True):
         spawn_character()
         move(player, dt, MAP_WIDTH)
         player.update(dt)
-        # check_player()
+        print(
+            "State:", player.state,
+            "| Frame:", player.frame_index,
+            "| Timer:", round(player.animation_timer, 3),
+            "| dt:", round(dt, 4)
+        )
         player.draw(SCREEN, camera_x, camera_y, ZOOM)
         pg.display.flip()
 
