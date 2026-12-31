@@ -19,14 +19,15 @@ def move(player, dt, map_width):
         player.set_direction("right")
 
     # Tấn công có ưu tiên cao hơn trạng thái di chuyển.
-    if keys[pg.K_SPACE]:
-        player.set_state("attack")
+    if player.state in ("attack", "jump"):
+        pass
     elif dx != 0:
         player.set_state("walk")
     else:
         player.set_state("idle")
 
     # Cập nhật tọa độ
+    previous_rect = player.rect.copy()
     player.pos_x += dx * PLAYER_SPEED * dt
     player.rect.x = round(player.pos_x)
 
@@ -40,5 +41,16 @@ def move(player, dt, map_width):
         player.rect.right
     )
 
+    for obj in SOLID_OBJECTS:
+        if obj["passable"]:
+            continue
+        obstacle = obj["rect"]
+        if player.rect.colliderect(obstacle):
+            if dx > 0 and previous_rect.right <= obstacle.left:
+                player.rect.right = obstacle.left
+            elif dx < 0 and previous_rect.left >= obstacle.right:
+                player.rect.left = obstacle.right
+
     # Đồng bộ lại vị trí
     player.pos_x = float(player.rect.x)
+    player.update_vertical(dt, SOLID_OBJECTS, MAP_HEIGHT)

@@ -37,6 +37,8 @@ class Player:
             "walk_right",
             FIGHTER_DIR / "walk" / "right"
         )
+        self.load_animation("jump_left", FIGHTER_DIR / "jump" / "left")
+        self.load_animation("jump_right", FIGHTER_DIR / "jump" / "right")
 
         # Trạng thái nhân vật
         self.state = "idle"
@@ -46,6 +48,10 @@ class Player:
         self.frame_index = 0
         self.animation_timer = 0
         self.animation_speed = 0.12
+        self.attack_finished = False
+        self.ground_y = float(y)
+        self.velocity_y = 0.0
+        self.is_jumping = False
 
         # Hình ảnh ban đầu
         self.image = self.animations["idle_right"][0]
@@ -84,16 +90,101 @@ class Player:
 
     def set_state(self, new_state):
 
-        if new_state not in ("idle", "attack", "walk"):
+        if new_state not in ("idle", "attack", "walk", "jump"):
             return
 
         if self.state == new_state:
             return
 
-        print("Animation changed:", self.state, "->", new_state)
         self.state = new_state
         self.frame_index = 0
         self.animation_timer = 0
+
+    def start_attack(self):
+        if self.state == "attack":
+            return False
+        self.attack_finished = False
+        self.set_state("attack")
+        return True
+
+    def jump(self):
+        if self.is_jumping:
+            return False
+        self.is_jumping = True
+        self.velocity_y = -1900.0
+        self.set_state("jump")
+        return True
+
+    def update_vertical(self, dt, solid_objects, map_height):
+        """Apply gravity and land on the first Solid surface below the player."""
+        previous_bottom = self.rect.bottom
+        was_falling = self.velocity_y >= 0
+
+        # A player that walks off a platform starts falling automatically.
+        supported = any(
+            self.rect.right > surface.left
+            and self.rect.left < surface.right
+            and abs(self.rect.bottom - surface.top) <= 1
+            for obj in solid_objects
+            if not obj["passable"]
+            for surface in [obj["rect"]]
+        )
+        supported = supported or self.rect.bottom >= map_height
+        if not self.is_jumping and not supported:
+            self.is_jumping = True
+            self.velocity_y = 0.0
+            self.set_state("jump")
+
+        if not self.is_jumping:
+            return
+
+        self.velocity_y += 3000.0 * dt
+        self.pos_y += self.velocity_y * dt
+        self.rect.y = round(self.pos_y)
+
+        if self.velocity_y < 0:
+            for obj in solid_objects:
+                if obj["passable"]:
+                    continue
+                obstacle = obj["rect"]
+                crossed_bottom = (
+                    self.rect.right > obstacle.left
+                    and self.rect.left < obstacle.right
+                    and self.rect.top <= obstacle.bottom <= previous_bottom - self.rect.height
+                )
+                if crossed_bottom:
+                    self.rect.top = obstacle.bottom
+                    self.pos_y = float(self.rect.y)
+                    self.velocity_y = 0.0
+                    break
+
+        if was_falling:
+            landing_y = None
+            for obj in solid_objects:
+                if obj["passable"]:
+                    continue
+                surface = obj["rect"]
+                overlaps_x = (
+                    self.rect.right > surface.left
+                    and self.rect.left < surface.right
+                )
+                crossed_top = (
+                    previous_bottom <= surface.top <= self.rect.bottom
+                )
+                if overlaps_x and crossed_top:
+                    if landing_y is None or surface.top < landing_y:
+                        landing_y = surface.top
+
+            if landing_y is None and self.rect.bottom >= map_height:
+                landing_y = map_height
+
+            if landing_y is not None:
+                self.rect.bottom = landing_y
+                self.pos_y = float(self.rect.y)
+                self.velocity_y = 0.0
+                self.is_jumping = False
+                if self.state == "jump":
+                    self.set_state("idle")
 
     def update(self, dt):
 
@@ -109,9 +200,15 @@ class Player:
 
             self.animation_timer -= self.animation_speed
 
-            self.frame_index = (
-                self.frame_index + 1
-            ) % len(frames)
+            if self.state == "attack":
+                self.frame_index += 1
+                if self.frame_index >= len(frames):
+                    self.frame_index = len(frames) - 1
+                    self.attack_finished = True
+                    self.set_state("idle")
+                    break
+            else:
+                self.frame_index = (self.frame_index + 1) % len(frames)
 
         self.image = frames[self.frame_index]
 
@@ -157,11 +254,3 @@ class Player:
             scaled_image,
             (draw_x, draw_y)
         )
-
-        # Debug vị trí chân nhân vật
-        # pg.draw.circle(
-        #     screen,
-        #     (255, 0, 0),
-        #     (round(foot_x), round(foot_y)),
-        #     4
-        # )

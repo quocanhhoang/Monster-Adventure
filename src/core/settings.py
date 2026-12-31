@@ -19,6 +19,17 @@ tmx_data = load_pygame(r"D:/Monster-Adventure/data/map/village.tmx")
 MAP_WIDTH = tmx_data.width * tmx_data.tilewidth
 MAP_HEIGHT = tmx_data.height * tmx_data.tileheight
 
+# Collision rectangles exported from the TMX Collision object layer.
+SOLID_OBJECTS = []
+for obj in tmx_data.objects:
+    if obj.type != "Solid" or obj.width <= 0 or obj.height <= 0:
+        continue
+    SOLID_OBJECTS.append({
+        "rect": pg.Rect(round(obj.x), round(obj.y), round(obj.width), round(obj.height)),
+        "passable": bool(obj.properties.get("passable", False)),
+    })
+SOLID_RECTS = [obj["rect"] for obj in SOLID_OBJECTS if not obj["passable"]]
+
 # Zoom camera
 ZOOM = 0.5
 # Camera

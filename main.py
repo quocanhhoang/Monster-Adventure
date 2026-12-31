@@ -17,22 +17,21 @@ def main(RUN=True):
         for event in pg.event.get():
             if event.type == pg.QUIT:
                 RUN = False
+            elif event.type == pg.KEYDOWN:
+                if event.key == pg.K_SPACE:
+                    player.start_attack()
+                elif event.key in (pg.K_w, pg.K_UP):
+                    player.jump()
 
-        camera_x = camera_following_character(player, SCREEN_WIDTH, MAP_WIDTH, ZOOM)
+        camera_x, camera_y = camera_following_character(
+            player, SCREEN_WIDTH, SCREEN_HEIGHT, MAP_WIDTH, MAP_HEIGHT, ZOOM
+        )
         SCREEN.fill((0, 0, 0))
         key_movement()
         draw_map(tmx_data, camera_x, camera_y, ZOOM)
-        # check_spawn()
-        # check_map()
         spawn_character()
         move(player, dt, MAP_WIDTH)
         player.update(dt)
-        print(
-            "State:", player.state,
-            "| Frame:", player.frame_index,
-            "| Timer:", round(player.animation_timer, 3),
-            "| dt:", round(dt, 4)
-        )
         player.draw(SCREEN, camera_x, camera_y, ZOOM)
         pg.display.flip()
 
