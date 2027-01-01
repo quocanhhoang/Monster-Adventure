@@ -1,8 +1,7 @@
 import pygame as pg
 
-from src.core.settings import *
 
-def key_movement():
+def key_movement(player):
     keys = pg.key.get_pressed()
 
     if keys[pg.K_a]:
