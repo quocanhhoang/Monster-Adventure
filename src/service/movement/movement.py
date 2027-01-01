@@ -1,8 +1,16 @@
 import pygame as pg
 
 from src.core.settings import *
+from src.service.map.map_handle import SolidObject
 
-def move(player, dt, map_width):
+
+def move(
+    player,
+    dt: float,
+    map_width: int,
+    map_height: int,
+    solid_objects: tuple[SolidObject, ...],
+) -> pg.Rect:
     keys = pg.key.get_pressed()
 
     dx = 0
@@ -41,10 +49,10 @@ def move(player, dt, map_width):
         player.rect.right
     )
 
-    for obj in SOLID_OBJECTS:
-        if obj["passable"]:
+    for obj in solid_objects:
+        if obj.passable:
             continue
-        obstacle = obj["rect"]
+        obstacle = obj.rect
         if player.rect.colliderect(obstacle):
             if dx > 0 and previous_rect.right <= obstacle.left:
                 player.rect.right = obstacle.left
@@ -53,4 +61,5 @@ def move(player, dt, map_width):
 
     # Đồng bộ lại vị trí
     player.pos_x = float(player.rect.x)
-    player.update_vertical(dt, SOLID_OBJECTS, MAP_HEIGHT)
+    player.update_vertical(dt, solid_objects, map_height)
+    return previous_rect

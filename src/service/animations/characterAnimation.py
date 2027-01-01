@@ -1,7 +1,8 @@
 import pygame as pg
-
-from src.core.settings import *
 from pathlib import Path
+from typing import Sequence
+
+from src.service.map.map_handle import SolidObject
 
 class Player:
 
@@ -43,6 +44,12 @@ class Player:
         # Trạng thái nhân vật
         self.state = "idle"
         self.direction = "right"
+        self.hp = 100
+        self.max_hp = 100
+        self.mp = 100
+        self.max_mp = 100
+        self.exp = 0
+        self.exp_to_next = 100
 
         # Điều khiển hoạt ảnh
         self.frame_index = 0
@@ -115,7 +122,12 @@ class Player:
         self.set_state("jump")
         return True
 
-    def update_vertical(self, dt, solid_objects, map_height):
+    def update_vertical(
+        self,
+        dt: float,
+        solid_objects: Sequence[SolidObject],
+        map_height: int,
+    ) -> None:
         """Apply gravity and land on the first Solid surface below the player."""
         previous_bottom = self.rect.bottom
         was_falling = self.velocity_y >= 0
@@ -126,8 +138,8 @@ class Player:
             and self.rect.left < surface.right
             and abs(self.rect.bottom - surface.top) <= 1
             for obj in solid_objects
-            if not obj["passable"]
-            for surface in [obj["rect"]]
+            if not obj.passable
+            for surface in [obj.rect]
         )
         supported = supported or self.rect.bottom >= map_height
         if not self.is_jumping and not supported:
@@ -144,9 +156,9 @@ class Player:
 
         if self.velocity_y < 0:
             for obj in solid_objects:
-                if obj["passable"]:
+                if obj.passable:
                     continue
-                obstacle = obj["rect"]
+                obstacle = obj.rect
                 crossed_bottom = (
                     self.rect.right > obstacle.left
                     and self.rect.left < obstacle.right
@@ -161,9 +173,9 @@ class Player:
         if was_falling:
             landing_y = None
             for obj in solid_objects:
-                if obj["passable"]:
+                if obj.passable:
                     continue
-                surface = obj["rect"]
+                surface = obj.rect
                 overlaps_x = (
                     self.rect.right > surface.left
                     and self.rect.left < surface.right

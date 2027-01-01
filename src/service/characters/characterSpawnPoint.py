@@ -1,10 +1,15 @@
-from src.core.settings import *
 from src.service.animations.characterAnimation import Player
 
-def spawn_character():
-    for obj in tmx_data.objects:
 
-        if obj.name == "player_spawn":
-            spawn_x = obj.x
-            spawn_y = obj.y
-            break
+def place_player_at_spawn(
+    player: Player,
+    position: tuple[float, float],
+) -> None:
+    player.rect.midbottom = position
+    player.pos_x = float(player.rect.x)
+    player.pos_y = float(player.rect.y)
+    player.ground_y = float(player.rect.bottom)
+    player.velocity_y = 0.0
+    player.is_jumping = False
+    if player.state == "jump":
+        player.set_state("idle")
