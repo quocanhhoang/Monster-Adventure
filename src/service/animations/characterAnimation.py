@@ -3,6 +3,7 @@ from pathlib import Path
 from typing import Sequence
 
 from src.service.map.map_handle import SolidObject
+from src.service.characters.player_stats import PlayerStats
 
 class Player:
 
@@ -44,12 +45,7 @@ class Player:
         # Trạng thái nhân vật
         self.state = "idle"
         self.direction = "right"
-        self.hp = 100
-        self.max_hp = 100
-        self.mp = 100
-        self.max_mp = 100
-        self.exp = 0
-        self.exp_to_next = 100
+        self.stats = PlayerStats()
 
         # Điều khiển hoạt ảnh
         self.frame_index = 0
@@ -70,6 +66,23 @@ class Player:
 
         self.pos_x = float(self.rect.x)
         self.pos_y = float(self.rect.y)
+
+    def save_stats(self, path):
+        self.stats.save(path)
+
+    def load_stats(self, path):
+        self.stats = PlayerStats.load(path)
+
+    def _stat_property(name):
+        return property(lambda self: getattr(self.stats, name),
+                        lambda self, value: setattr(self.stats, name, value))
+
+    hp = _stat_property("hp")
+    max_hp = _stat_property("max_hp")
+    mp = _stat_property("mp")
+    max_mp = _stat_property("max_mp")
+    exp = _stat_property("exp")
+    exp_to_next = _stat_property("exp_to_next")
 
     def load_animation(self, name, folder):
 
