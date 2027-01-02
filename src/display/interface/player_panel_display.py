@@ -13,8 +13,7 @@ PORTRAIT_SIZE = 28
 BAR_POSITION_X = 50
 BAR_WIDTH = 104
 BAR_HEIGHT = 3
-ROW_TEXT_Y = (3, 21, 39)
-ROW_BAR_Y = (15, 33, 51)
+ROW_Y = (15, 33, 51)
 BAR_TRACK_COLOR = (38, 29, 27)
 TEXT_COLOR = (255, 237, 200)
 
@@ -77,11 +76,7 @@ def draw_player_panel(screen: pg.Surface, player: Player) -> None:
     )
     font = _font()
     for index, (label, value, maximum, texture) in enumerate(rows):
-        row_y = PANEL_POSITION[1] + ROW_TEXT_Y[index]
-        text = font.render(f"{label} {value}/{maximum}", True, TEXT_COLOR)
-        screen.blit(text, (PANEL_POSITION[0] + BAR_POSITION_X, row_y))
-
-        bar_y = PANEL_POSITION[1] + ROW_BAR_Y[index]
+        bar_y = PANEL_POSITION[1] + ROW_Y[index]
         bar_rect = pg.Rect(
             PANEL_POSITION[0] + BAR_POSITION_X,
             bar_y,
@@ -97,3 +92,10 @@ def draw_player_panel(screen: pg.Surface, player: Player) -> None:
                 (fill_width, BAR_HEIGHT),
             )
             screen.blit(scaled_bar, bar_rect.topleft)
+
+        value_text = f"{label} {value}/{maximum}"
+        value_surface = font.render(value_text, True, TEXT_COLOR)
+        value_rect = value_surface.get_rect(center=bar_rect.center)
+        shadow = font.render(value_text, True, (20, 15, 15))
+        screen.blit(shadow, shadow.get_rect(center=(bar_rect.centerx + 1, bar_rect.centery + 1)))
+        screen.blit(value_surface, value_rect)

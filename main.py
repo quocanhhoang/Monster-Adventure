@@ -11,6 +11,13 @@ from src.service.notifications.notification_manager import NotificationManager
 from src.display.interface.notification_display import draw_notification
 from src.display.interface.player_panel_display import draw_player_panel
 from src.display.map.map_renderer import draw_map, draw_transition_zones
+from src.service.menu.menu import MenuController
+from src.service.menu.inventory import Inventory
+from src.service.menu.potential import PotentialManager
+from src.service.menu.skill import SkillManager
+from src.service.menu.information_player import PlayerInformation
+from src.service.menu.equipment import Equipment
+from src.display.menu_ui.menu_ui import MenuUI
 
 
 def main(run=True):
@@ -20,7 +27,11 @@ def main(run=True):
         *scene.spawn_points["player_spawn"],
         settings.FIGHTER_DIR,
     )
+    if hasattr(player, "load_stats"):
+        player.load_stats(settings.PLAYER_SAVE_FILE)
     notifications = NotificationManager()
+    menu = MenuController(Inventory(), PotentialManager(), SkillManager(), PlayerInformation(), Equipment.empty())
+    menu_ui = MenuUI()
     running = run
 
     while running:
@@ -29,12 +40,19 @@ def main(run=True):
             if event.type == pg.QUIT:
                 running = False
             elif event.type == pg.KEYDOWN:
+                if event.key == pg.K_m:
+                    menu.state.toggle()
+                    continue
+                if menu.state.open:
+                    menu.handle_event(event)
+                    continue
                 if event.key == pg.K_SPACE:
                     player.start_attack()
                 elif event.key in (pg.K_w, pg.K_UP):
                     player.jump()
 
-        key_movement(player)
+        if not menu.state.open:
+            key_movement(player)
         previous_rect = move(
             player,
             dt,
@@ -76,6 +94,7 @@ def main(run=True):
             settings.ZOOM,
         )
         draw_player_panel(settings.SCREEN, player)
+        menu_ui.draw(settings.SCREEN, menu.state, menu.content())
         scene, message = map_manager.handle_contact(
             scene,
             player,
@@ -87,6 +106,9 @@ def main(run=True):
         if notification_state is not None:
             draw_notification(settings.SCREEN, notification_state)
         pg.display.flip()
+
+    if hasattr(player, "save_stats"):
+        player.save_stats(settings.PLAYER_SAVE_FILE)
 
 
 if __name__ == "__main__":

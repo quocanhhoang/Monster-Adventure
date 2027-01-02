@@ -12,6 +12,7 @@ FPS = 60
 
 MAP_DIRECTORY = Path(__file__).resolve().parents[2] / "data" / "map"
 PLAYER_PANEL_DIR = Path(__file__).resolve().parents[2] / "assets" / "ui" / "player_panel"
+PLAYER_SAVE_FILE = Path(__file__).resolve().parents[2] / "data" / "player_stats.json"
 
 # Zoom camera
 ZOOM = 0.5
